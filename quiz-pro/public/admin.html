@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Espace enseignant</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap" style="max-width:1100px">
+  <div class="topbar" id="topbar" hidden>
+    <h1 id="apptitle">Espace enseignant</h1>
+    <span class="spacer"></span>
+    <span class="muted" id="whoami"></span>
+    <button id="navhome">Mes examens</button>
+    <button id="navusers" hidden>Utilisateurs</button>
+    <button id="navpw">Mon mot de passe</button>
+    <button id="navout">Déconnexion</button>
+  </div>
+
+  <section id="auth" class="card" style="max-width:440px" hidden>
+    <h1 id="authtitle">Connexion</h1>
+    <p class="muted" id="authnote"></p>
+    <form id="authform">
+      <div id="namebox" hidden><label for="aname">Nom et prénom</label><input type="text" id="aname" maxlength="80" autocomplete="name"></div>
+      <label for="aemail">Adresse e-mail</label>
+      <input type="email" id="aemail" required maxlength="120" autocomplete="username">
+      <label for="apw">Mot de passe</label>
+      <input type="password" id="apw" required autocomplete="current-password">
+      <p class="err" id="autherr" role="alert"></p>
+      <button class="primary" type="submit" id="authbtn">Connexion</button>
+    </form>
+    <p class="muted" style="margin-bottom:0"><a href="#" id="authswitch" hidden></a></p>
+    <p class="muted" style="margin-bottom:0"><a href="#" id="authswitch" hidden></a></p>
+  </section>
+
+  <main id="view"></main>
+</div>
+<dialog id="dlg">
+  <div class="row"><h2 id="dtitle" style="margin:0"></h2><span class="spacer"></span><button id="dclose">Fermer</button></div>
+  <div id="dbody"></div>
+</dialog>
+<script src="/admin.js"></script>
+</body>
+</html>

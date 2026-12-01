@@ -1,0 +1,18 @@
+{
+  "name": "quiz-exam-pro",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Plateforme d'examens QCM multi-enseignants : import du sujet et du corrigé, anti-triche, correction automatique",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "read-excel-file": "^9.3.20",
+    "exceljs": "^4.4.0"
+  }
+}

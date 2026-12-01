@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quiz</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">Quiz</h1>
+  <p class="muted" id="who" hidden></p>
+
+  <section id="s-code" class="card" hidden>
+    <h2>Rejoindre un examen</h2>
+    <form id="examform" autocomplete="off">
+      <label for="examcode">Code de l’examen (donné par l’enseignant)</label>
+      <input type="text" id="examcode" required maxlength="12" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.15em">
+      <button class="primary" type="submit">Continuer</button>
+      <p class="err" id="examerr" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="s-register" class="card" hidden>
+    <h2>Inscription</h2>
+    <form id="regform" autocomplete="on">
+      <label for="name">Nom et prénom</label>
+      <input type="text" id="name" name="name" required minlength="2" maxlength="80" autocomplete="name">
+      <label for="email">Adresse e-mail</label>
+      <input type="email" id="email" name="email" required maxlength="120" autocomplete="email">
+      <div id="codebox" hidden>
+        <label for="code">Code d’accès (donné par l’enseignant)</label>
+        <input type="text" id="code" name="code" maxlength="40" autocomplete="off">
+      </div>
+      <h2>Règles de l’épreuve</h2>
+      <ul class="rules">
+        <li>Les questions sont à choix multiples, une seule réponse juste.</li>
+        <li id="r-timer" hidden>Le temps est limité par question : une question non validée à temps est comptée fausse.</li>
+        <li>Aucun retour en arrière une fois la réponse validée.</li>
+        <li>L’usage d’une IA, d’un autre appareil ou d’une aide extérieure est interdit.</li>
+        <li>Quitter la page, copier, imprimer ou sortir du plein écran est enregistré et visible par l’enseignant.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="agree" required><span>Je m’engage à répondre seul(e), sans IA ni aide extérieure, et j’accepte que mon nom et mon e-mail soient enregistrés pour cette épreuve.</span></label>
+      <button class="primary" id="regbtn" type="submit">S’inscrire</button>
+      <p class="err" id="regerr" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="s-waiting" class="card" hidden>
+    <h2><span class="pulse"></span>En attente du lancement</h2>
+    <p>Vous êtes inscrit(e). Gardez cette page ouverte : les questions apparaîtront dès que l’enseignant lancera l’épreuve.</p>
+    <p class="muted" id="wcount"></p>
+  </section>
+
+  <section id="s-ready" class="card" hidden>
+    <h2>L’épreuve est lancée</h2>
+    <p>Quand vous cliquez sur « Je suis prêt(e) », la page passe en plein écran et la première question s’affiche immédiatement.</p>
+    <button class="primary big" id="beginbtn">Je suis prêt(e), commencer</button>
+    <p class="err" id="beginerr" role="alert"></p>
+  </section>
+
+  <section id="s-question" hidden>
+    <div class="card">
+      <div class="row">
+        <strong id="qn"></strong><span class="spacer"></span><span class="timer" id="tm"></span>
+      </div>
+      <div class="bar" id="bar"><i style="width:100%"></i></div>
+    </div>
+    <div id="qwrap">
+      <canvas id="qcanvas" width="10" height="10" aria-label="Question affichée sous forme d’image. Si vous ne pouvez pas la lire, prévenez l’enseignant."></canvas>
+      <div class="sr-only" id="trap"></div>
+    </div>
+    <div class="choices" id="choices" role="group" aria-label="Choix de réponse">
+    </div>
+    <div class="row">
+      <button class="primary" id="submitbtn" disabled>Valider la réponse</button>
+      <span class="muted" id="qhint">Choisissez une lettre puis validez.</span>
+    </div>
+    <p class="err" id="qerr" role="alert"></p>
+  </section>
+
+  <section id="s-done" class="card" hidden>
+    <h2>Épreuve terminée</h2>
+    <p>Vos réponses ont été enregistrées. Vous pouvez fermer cette page.</p>
+    <p id="score" class="timer"></p>
+    <p id="note" class="muted"></p>
+  </section>
+
+  <section id="s-ended" class="card" hidden>
+    <h2>Épreuve clôturée</h2>
+    <p>L’enseignant a clôturé l’épreuve. Vos réponses déjà validées sont enregistrées.</p>
+  </section>
+</div>
+<div id="wm" aria-hidden="true"></div>
+<script src="/student.js"></script>
+</body>
+</html>
