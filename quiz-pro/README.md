@@ -94,7 +94,12 @@ Dans l'onglet **Partage**, le propriétaire donne un accès **en lecture seule**
 
 ## Déploiement sur Render (plan gratuit)
 
-Voir `render.yaml` : créez un service Web depuis le dépôt GitHub, renseignez `ADMIN_EMAIL` et `ADMIN_PASSWORD` (indispensable : sans eux, après un redémarrage, le premier visiteur pourrait créer le compte administrateur). **Plan gratuit = pas de disque** : les comptes et résultats sont perdus à chaque redémarrage ou redéploiement, et le service s'endort après 15 min. Avant tout arrêt : Utilisateurs → **Télécharger la sauvegarde** ; après : **Restaurer**. Exportez aussi les résultats Excel après chaque examen.
+Voir `render.yaml` : créez un service Web depuis le dépôt GitHub (dossier `quiz-pro`, commande de démarrage `npm start`), puis renseignez :
+
+- `DATABASE_URL` : chaîne de connexion PostgreSQL (par exemple un projet gratuit sur https://neon.com). Sans elle, les données sont écrites dans un fichier que le plan gratuit efface à chaque redémarrage.
+- `ADMIN_EMAIL` et `ADMIN_PASSWORD` : créent le premier administrateur.
+
+Au démarrage, le journal doit afficher « Données chargées depuis PostgreSQL ». Le service gratuit s'endort toujours après 15 min ; les sessions enseignants sont alors déconnectées, mais les données restent. Évitez de redéployer pendant un examen.
 
 ## Autre hébergement
 
@@ -104,5 +109,5 @@ Une seule instance du serveur : les données sont dans `DATA_DIR/db.json`. Sur R
 
 - Questions à choix multiples à réponse unique, sans image importée (la banque d'exemple intégrée contient des schémas).
 - Les sessions enseignants sont en mémoire : un redémarrage du serveur les déconnecte.
-- Données sauvegardées dans un fichier JSON : adapté à quelques centaines d'étudiants simultanés, pas à des milliers.
+- Données sauvegardées en un seul bloc JSON (fichier ou PostgreSQL) : adapté à quelques centaines d'étudiants simultanés, pas à des milliers.
 - Les données de la version précédente (`state.json`) ne sont pas reprises.
