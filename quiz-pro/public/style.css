@@ -90,4 +90,4 @@ select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;backgroun
 .sample{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
 code{background:var(--soft);padding:1px 6px;border-radius:5px}
 
-.notice{margin:0 0 .6rem;padding:.55rem .8rem;border:1px solid #e0b252;background:#fff6dc;color:#5c3d00;border-radius:8px;font-size:.92rem;font-weight:600}
+.examrule{margin:0 0 .6rem;padding:.55rem .8rem;border:1px solid #e0b252;background:#fff6dc;color:#5c3d00;border-radius:8px;font-size:.92rem;font-weight:600}
