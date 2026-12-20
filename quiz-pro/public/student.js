@@ -232,15 +232,19 @@
     const band = q.hidden && q.hidden.lines && q.hidden.lines.length ? 44 : 0; // bandes réservées au texte caché (haut et bas)
     const H = band + pad + tLines.length * lh + (imgH ? imgH + 20 : 0) + 16 + oH + pad - 8 + band;
     const NOTICE = 30; // bandeau visible en haut de l'image : l'interdiction de l'IA fait partie de la capture
-    const HT = H + NOTICE;
+    const HT = H + NOTICE * 2;
     cv.width = Math.round(cssW * dpr); cv.height = Math.round(HT * dpr);
     cv.style.aspectRatio = cssW + ' / ' + HT;
     const ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cssW, HT);
-    ctx.fillStyle = '#fff6dc'; ctx.fillRect(0, 0, cssW, NOTICE);
-    ctx.fillStyle = '#5c3d00'; ctx.font = `bold 13px ${FONT}`; ctx.textBaseline = 'alphabetic';
-    ctx.fillText(LANG === 'en' ? 'MONITORED EXAM: AI assistants and any outside help are forbidden.' : 'ÉPREUVE SURVEILLÉE : l’usage d’un assistant IA ou de toute aide extérieure est interdit.', 10, 20);
+    const NOTICE_TXT = LANG === 'en' ? 'MONITORED EXAM: AI assistants and any outside help are forbidden.' : 'ÉPREUVE SURVEILLÉE : l’usage d’un assistant IA ou de toute aide extérieure est interdit.';
+    ctx.textBaseline = 'alphabetic';
+    [0, HT - NOTICE].forEach((by) => { // bandeaux visibles en haut et en bas de l'image
+      ctx.fillStyle = '#fff6dc'; ctx.fillRect(0, by, cssW, NOTICE);
+      ctx.fillStyle = '#5c3d00'; ctx.font = `bold 13px ${FONT}`;
+      ctx.fillText(NOTICE_TXT, 10, by + 20);
+    });
     ctx.save(); ctx.translate(0, NOTICE);
     drawHidden(ctx, cssW, H, q.hidden, band);
     ctx.textBaseline = 'alphabetic';
@@ -253,7 +257,18 @@
     ctx.fillStyle = '#1d2330';
     oLines.forEach((ls) => { ls.forEach((l, k) => { y += lh; ctx.fillText(k ? '     ' + l : l, pad + 4, y - 7); }); y += 8; });
     ctx.restore();
+    drawNoticeTiles(ctx, cssW, HT, NOTICE_TXT);
     drawWatermark(ctx, cssW, HT);
+  }
+
+  // Rappel visible répété en diagonale sur toute l'image : un recadrage en conserve toujours une partie lisible
+  function drawNoticeTiles(ctx, w, h, txt) {
+    ctx.save();
+    ctx.globalAlpha = 0.13; ctx.fillStyle = '#7a4a00'; ctx.font = `bold 12px ${FONT}`;
+    ctx.rotate(-Math.PI / 14);
+    const tw = ctx.measureText(txt).width + 40;
+    for (let yy = -20; yy < h + w * 0.3; yy += 54) for (let xx = -((yy / 54) % 2) * (tw / 2) - 20; xx < w + 40; xx += tw) ctx.fillText(txt, xx, yy);
+    ctx.restore();
   }
 
   // Texte caché destiné aux IA : dessiné DANS l'image, derrière la question, très peu contrasté.
