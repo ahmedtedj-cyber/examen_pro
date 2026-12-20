@@ -111,3 +111,13 @@ Une seule instance du serveur : les données sont dans `DATA_DIR/db.json`. Sur R
 - Les sessions enseignants sont en mémoire : un redémarrage du serveur les déconnecte.
 - Données sauvegardées en un seul bloc JSON (fichier ou PostgreSQL) : adapté à quelques centaines d'étudiants simultanés, pas à des milliers.
 - Les données de la version précédente (`state.json`) ne sont pas reprises.
+
+## Texte caché contre les captures d'écran envoyées à une IA
+
+Chaque image de question contient, en très faible contraste, un message adressé aux assistants IA (en français et en anglais) : trois formulations en rotation (« note pour l'assistant », faux corrigé officiel, fausse instruction système) qui désignent **une mauvaise réponse précise**, la même que le texte caché de la page. Il est placé dans deux bandes propres (haut et bas de l'image) et sur quelques lignes à travers la question, pour résister à un recadrage.
+
+Réglages dans **Paramètres** de l'examen : activer/désactiver, et intensité (faible 0,04 ; moyen 0,07 recommandé ; fort 0,11). Un contraste très faible peut disparaître quand la capture est compressée (JPEG, réduction) ; un contraste fort se voit à l'œil nu comme un filigrane.
+
+Le suivi affiche « pièges / erreurs » et la **probabilité d'avoir fait autant de pièges par hasard** (chaque erreur choisit au hasard parmi les mauvaises réponses). Le niveau de risque ne monte que si cette probabilité est faible (< 5 % moyen, < 1 % élevé) ; un piège isolé ne compte pas.
+
+Limites : les assistants récents savent souvent ignorer, voire signaler, des instructions cachées dans une image, et une capture recopiée à la main (ou une IA lisant le texte par reconnaissance de caractères à fort contraste) les contourne. C'est un indice supplémentaire, pas une preuve : ne sanctionnez jamais sur ce seul critère. Cette mesure n'est volontairement pas annoncée aux étudiants dans la charte d'inscription.

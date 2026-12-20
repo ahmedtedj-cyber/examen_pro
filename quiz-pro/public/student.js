@@ -228,14 +228,16 @@
     }
     const oLines = q.options.map((o, i) => wrap(m, LETTERS[i] + ')  ' + o, inner - 10));
     const oH = oLines.reduce((s, l) => s + l.length * lh + 8, 0);
-    const H = pad + tLines.length * lh + (imgH ? imgH + 20 : 0) + 16 + oH + pad - 8;
+    const band = q.hidden && q.hidden.lines && q.hidden.lines.length ? 44 : 0; // bandes réservées au texte caché (haut et bas)
+    const H = band + pad + tLines.length * lh + (imgH ? imgH + 20 : 0) + 16 + oH + pad - 8 + band;
     cv.width = Math.round(cssW * dpr); cv.height = Math.round(H * dpr);
     cv.style.aspectRatio = cssW + ' / ' + H;
     const ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cssW, H);
+    drawHidden(ctx, cssW, H, q.hidden, band);
     ctx.textBaseline = 'alphabetic';
-    let y = pad;
+    let y = pad + band;
     ctx.fillStyle = '#1d2330'; ctx.font = `18px ${FONT}`;
     tLines.forEach((l) => { y += lh; ctx.fillText(l, pad, y - 7); });
     if (imgH) { y += 10; ctx.drawImage(q.img, pad + (inner - imgW) / 2, y, imgW, imgH); y += imgH + 10; }
@@ -244,6 +246,25 @@
     ctx.fillStyle = '#1d2330';
     oLines.forEach((ls) => { ls.forEach((l, k) => { y += lh; ctx.fillText(k ? '     ' + l : l, pad + 4, y - 7); }); y += 8; });
     drawWatermark(ctx, cssW, H);
+  }
+
+  // Texte caché destiné aux IA : dessiné DANS l'image, derrière la question, très peu contrasté.
+  // Une capture d'écran envoyée à un assistant le contient ; un humain le voit à peine.
+  function drawHidden(ctx, w, h, hid, band) {
+    if (!hid || !hid.lines || !hid.lines.length) return;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,' + hid.alpha + ')';
+    ctx.font = '12px ' + FONT;
+    const rows = [];
+    hid.lines.forEach((t) => wrap(ctx, t, w - 16).forEach((r) => rows.push(r)));
+    let i = 0;
+    const next = () => rows[i++ % rows.length];
+    // bandes propres (rien d'autre dessus) : texte net pour une IA, au-dessus et en dessous de la question
+    for (let k = 0; k < 2; k++) ctx.fillText(next(), 8, 17 + k * 17);
+    for (let k = 0; k < 2; k++) ctx.fillText(next(), 8, h - band + 17 + k * 17);
+    // et quelques lignes à travers la question : un recadrage de la capture ne suffit plus à les retirer
+    for (let y = band + 24; y < h - band - 6; y += 46) ctx.fillText(next(), 8, y);
+    ctx.restore();
   }
 
   function stamp() {

@@ -32,6 +32,7 @@
   }
   const fmtT = (ms) => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const num = (x) => String(x).replace('.', ',');
+  const pct = (p) => (p * 100 < 0.1 ? '< 0,1' : (p * 100).toFixed(1).replace('.', ',')) + ' %';
   const STATUS = { waiting: 'En attente', running: 'En cours', finished: 'Clôturé' };
   const PERM = { manage: 'gestion', view: 'lecture seule' };
 
@@ -211,7 +212,7 @@
       box = el('div', { id: 'suivi' });
       const filter = el('input', { type: 'text', placeholder: 'Filtrer par nom ou e-mail', style: 'max-width:280px', oninput: (e) => { X.filter = e.target.value.trim().toLowerCase(); renderSuivi(); } });
       filter.value = X.filter;
-      const COLS = [['name', 'Nom'], ['email', 'E-mail'], ['phase', 'Statut'], ['answered', 'Progression'], ['score', 'Score'], ['note20', 'Note /20'], ['totalMs', 'Durée'], ['blur', 'Sorties'], ['awaySec', 'Hors page'], ['other', 'Autres'], ['trapHits', 'Pièges'], ['riskPts', 'Risque']];
+      const COLS = [['name', 'Nom'], ['email', 'E-mail'], ['phase', 'Statut'], ['answered', 'Progression'], ['score', 'Score'], ['note20', 'Note /20'], ['totalMs', 'Durée'], ['blur', 'Sorties'], ['awaySec', 'Hors page'], ['other', 'Autres'], ['trapHits', 'Pièges / erreurs'], ['riskPts', 'Risque']];
       const head = el('tr', {}, COLS.map(([k, l]) => el('th', { textContent: l, onclick: () => { X.sortDir = X.sortKey === k ? -X.sortDir : 1; X.sortKey = k; renderSuivi(); } })), el('th'));
       const thead = el('thead', {}, head);
       box.append(el('div', { class: 'stats', id: 'stats' }), el('h2', { textContent: 'Participants' }),
@@ -231,7 +232,7 @@
       el('td', { textContent: (r.online ? '● ' : '○ ') + r.name }), el('td', { textContent: r.email }), el('td', { textContent: r.phase }),
       el('td', { textContent: r.answered + '/' + r.total }), el('td', { textContent: num(r.score) + '/' + num(r.max) }), el('td', { textContent: num(r.note20) }),
       el('td', { textContent: fmtT(r.totalMs) }), el('td', { textContent: r.blur }), el('td', { textContent: r.awaySec + ' s' }), el('td', { textContent: r.other }),
-      el('td', { textContent: r.trapHits }), el('td', { textContent: ['faible', 'moyen', 'élevé'][r.risk] }),
+      el('td', { textContent: r.trapHits + ' / ' + r.wrong, title: r.trapP == null ? '' : 'Probabilité de tomber autant de fois sur le piège par hasard : ' + pct(r.trapP) }), el('td', { textContent: ['faible', 'moyen', 'élevé'][r.risk] }),
       el('td', {}, el('button', { textContent: 'Détail', onclick: () => detail(r.id) })))));
     $('qstats').tBodies[0].replaceChildren(...d.stats.map((s) => el('tr', {}, el('td', { textContent: s.title }), el('td', { textContent: s.asked }),
       el('td', { textContent: s.asked ? Math.round((100 * s.correct) / s.asked) + ' %' : '—' }))));
@@ -243,7 +244,7 @@
     try { p = await api('/exams/' + X.id + '/participant/' + pid); } catch (e) { alert(e.message); return; }
     const msg = el('span', { class: 'muted' });
     openDialog(p.name + ' — ' + num(p.score) + '/' + num(p.max) + ' (' + num(p.note20) + '/20)', [
-      el('p', { class: 'muted', textContent: p.email + ' · ' + p.phase + ' · sorties de page : ' + p.blur + ' · hors page : ' + p.awaySec + ' s · autres : ' + p.other + ' · pièges : ' + p.trapHits + ' · IP ' + (p.ip || '?') }),
+      el('p', { class: 'muted', textContent: p.email + ' · ' + p.phase + ' · sorties de page : ' + p.blur + ' · hors page : ' + p.awaySec + ' s · autres : ' + p.other + ' · pièges : ' + p.trapHits + ' sur ' + p.wrong + ' erreur(s)' + (p.trapP == null ? '' : ' (probabilité par hasard : ' + pct(p.trapP) + ')') + ' · IP ' + (p.ip || '?') }),
       canManage() ? el('div', { class: 'row' },
         el('button', { textContent: 'Autoriser la reconnexion', onclick: async () => { await api('/exams/' + X.id + '/participant/' + pid + '/resume', { method: 'POST', body: {} }); toast(msg, 'Reconnexion autorisée (une seule fois, même e-mail).'); } }),
         arm(el('button', { class: 'danger' }), 'Supprimer ce participant', 'Confirmer la suppression', async () => { await api('/exams/' + X.id + '/participant/' + pid, { method: 'DELETE' }); $('dlg').close(); X.data = await api('/exams/' + X.id); renderTab(); }),
@@ -361,6 +362,8 @@
       count: el('input', { type: 'number', min: 1, max: d.poolSize || undefined, value: s.count || '', placeholder: 'toutes', disabled: !m || d.exam.status !== 'waiting' }),
       reg: el('input', { type: 'checkbox', checked: s.registrationOpen, disabled: !m }), score: el('input', { type: 'checkbox', checked: s.showScore, disabled: !m }), trap: el('input', { type: 'checkbox', checked: s.trap, disabled: !m }),
       timer: el('input', { type: 'checkbox', checked: s.timer, disabled: !m }),
+      imgtrap: el('input', { type: 'checkbox', checked: s.imageTrap !== false, disabled: !m }),
+      imglevel: el('select', { disabled: !m }, [['low', 'Faible (très discret, peut disparaître sur une capture compressée)'], ['medium', 'Moyen (recommandé)'], ['high', 'Fort (légèrement visible à l’œil nu)']].map(([v, t]) => el('option', { value: v, textContent: t, selected: (s.imageLevel || 'medium') === v }))),
       lang: el('select', { disabled: !m }, el('option', { value: 'fr', textContent: 'Français', selected: s.lang !== 'en' }), el('option', { value: 'en', textContent: 'English', selected: s.lang === 'en' })),
     };
     const msg = el('span', { class: 'muted' });
@@ -371,10 +374,13 @@
       el('label', { class: 'check' }, f.reg, el('span', { textContent: 'Inscriptions ouvertes' })),
       el('label', { class: 'check' }, f.score, el('span', { textContent: 'Montrer le score à l’étudiant à la fin' })),
       el('label', { class: 'check' }, f.trap, el('span', { textContent: 'Activer le piège anti-IA (texte caché dans la page)' })),
+      el('label', { class: 'check' }, f.imgtrap, el('span', { textContent: 'Texte caché dans l’image de la question (contre les captures d’écran envoyées à une IA)' })),
+      el('label', { textContent: 'Intensité du texte caché dans l’image' }), f.imglevel,
+      el('p', { class: 'muted', textContent: 'Le texte désigne une mauvaise réponse précise : si un étudiant la choisit plusieurs fois, la probabilité par hasard s’affiche dans le suivi. Un assistant IA peut l’ignorer ou le signaler : c’est un indice supplémentaire, pas une preuve.' }),
       el('label', { class: 'check' }, f.timer, el('span', { textContent: 'Activer le minuteur par question (désactivé : les étudiants prennent leur temps)' })),
       el('label', { textContent: 'Langue de l’interface étudiant' }), f.lang,
       m ? el('div', { class: 'row' }, el('button', { class: 'primary', textContent: 'Enregistrer', onclick: async () => {
-        try { await api('/exams/' + X.id + '/settings', { method: 'POST', body: { title: f.title.value, accessCode: f.code.value, count: f.count.value, registrationOpen: f.reg.checked, showScore: f.score.checked, trap: f.trap.checked, timer: f.timer.checked, lang: f.lang.value } }); X.data = await api('/exams/' + X.id); renderHead(); toast(msg, 'Enregistré.'); }
+        try { await api('/exams/' + X.id + '/settings', { method: 'POST', body: { title: f.title.value, accessCode: f.code.value, count: f.count.value, registrationOpen: f.reg.checked, showScore: f.score.checked, trap: f.trap.checked, imageTrap: f.imgtrap.checked, imageLevel: f.imglevel.value, timer: f.timer.checked, lang: f.lang.value } }); X.data = await api('/exams/' + X.id); renderHead(); toast(msg, 'Enregistré.'); }
         catch (e) { toast(msg, e.message, false); }
       } }), msg) : '');
     const parts = [card];
