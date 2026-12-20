@@ -27,6 +27,7 @@
     'Quand vous cliquez sur « Je suis prêt(e) », la page passe en plein écran et la première question s’affiche immédiatement.': 'When you click “I’m ready”, the page goes full screen and the first question appears immediately.',
     'Je suis prêt(e), commencer': 'I’m ready, start', 'Valider la réponse': 'Submit answer', 'Choisissez une lettre puis validez.': 'Choose a letter, then submit.',
     'Épreuve terminée': 'Exam finished', 'Vos réponses ont été enregistrées. Vous pouvez fermer cette page.': 'Your answers have been recorded. You can close this page.',
+    'Épreuve surveillée : l’usage d’un assistant IA ou de toute aide extérieure est interdit. Votre activité est enregistrée.': 'Monitored exam: using an AI assistant or any outside help is forbidden. Your activity is recorded.',
     'Épreuve clôturée': 'Exam closed', 'L’enseignant a clôturé l’épreuve. Vos réponses déjà validées sont enregistrées.': 'The teacher has closed the exam. Your submitted answers are saved.',
   };
   const ERR_EN = {
@@ -230,11 +231,17 @@
     const oH = oLines.reduce((s, l) => s + l.length * lh + 8, 0);
     const band = q.hidden && q.hidden.lines && q.hidden.lines.length ? 44 : 0; // bandes réservées au texte caché (haut et bas)
     const H = band + pad + tLines.length * lh + (imgH ? imgH + 20 : 0) + 16 + oH + pad - 8 + band;
-    cv.width = Math.round(cssW * dpr); cv.height = Math.round(H * dpr);
-    cv.style.aspectRatio = cssW + ' / ' + H;
+    const NOTICE = 30; // bandeau visible en haut de l'image : l'interdiction de l'IA fait partie de la capture
+    const HT = H + NOTICE;
+    cv.width = Math.round(cssW * dpr); cv.height = Math.round(HT * dpr);
+    cv.style.aspectRatio = cssW + ' / ' + HT;
     const ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cssW, H);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cssW, HT);
+    ctx.fillStyle = '#fff6dc'; ctx.fillRect(0, 0, cssW, NOTICE);
+    ctx.fillStyle = '#5c3d00'; ctx.font = `bold 13px ${FONT}`; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(LANG === 'en' ? 'MONITORED EXAM: AI assistants and any outside help are forbidden.' : 'ÉPREUVE SURVEILLÉE : l’usage d’un assistant IA ou de toute aide extérieure est interdit.', 10, 20);
+    ctx.save(); ctx.translate(0, NOTICE);
     drawHidden(ctx, cssW, H, q.hidden, band);
     ctx.textBaseline = 'alphabetic';
     let y = pad + band;
@@ -245,7 +252,8 @@
     ctx.strokeStyle = '#d9d6cc'; ctx.beginPath(); ctx.moveTo(pad, y - 12); ctx.lineTo(cssW - pad, y - 12); ctx.stroke();
     ctx.fillStyle = '#1d2330';
     oLines.forEach((ls) => { ls.forEach((l, k) => { y += lh; ctx.fillText(k ? '     ' + l : l, pad + 4, y - 7); }); y += 8; });
-    drawWatermark(ctx, cssW, H);
+    ctx.restore();
+    drawWatermark(ctx, cssW, HT);
   }
 
   // Texte caché destiné aux IA : dessiné DANS l'image, derrière la question, très peu contrasté.
