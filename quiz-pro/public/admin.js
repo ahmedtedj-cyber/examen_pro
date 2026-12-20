@@ -169,7 +169,8 @@
     pollTimer = setInterval(async () => {
       if (!X || X.id !== id || $('dlg').open) return;
       try { X.data = await api('/exams/' + id); } catch { return; }
-      renderHead();
+      const sig = headSig();
+      if (sig !== X.headSig) renderHead(); // ne pas reconstruire l'en-tête à chaque sondage : cela effaçait la sélection du code
       if (X.tab === 'suivi') renderSuivi();
     }, 2000);
   }
@@ -189,8 +190,10 @@
   }
   function renderTab() { ({ suivi: renderSuivi, questions: renderQuestions, params: renderParams, share: renderShare })[X.tab](); }
 
+  function headSig() { const e = X.data.exam; return [e.title, e.status, e.startedAt, e.slug, X.data.perm].join('|'); }
   function renderHead() {
     const d = X.data, ex = d.exam, url = location.origin + '/e/' + ex.slug;
+    X.headSig = headSig();
     const start = arm(el('button', { class: 'primary big', hidden: !(canManage() && ex.status === 'waiting') }), '▶ Lancer l’épreuve', 'Confirmer le lancement', async () => { try { await api('/exams/' + ex.id + '/start', { method: 'POST', body: {} }); X.data = await api('/exams/' + ex.id); renderHead(); } catch (e) { alert(e.message); } });
     const fin = arm(el('button', { class: 'danger big', hidden: !(canManage() && ex.status === 'running') }), '■ Clôturer l’épreuve', 'Confirmer la clôture', async () => { try { await api('/exams/' + ex.id + '/finish', { method: 'POST', body: {} }); X.data = await api('/exams/' + ex.id); renderHead(); } catch (e) { alert(e.message); } });
     $('head').replaceChildren(el('div', { class: 'card' },
@@ -201,7 +204,8 @@
         el('span', { class: 'spacer' }), start, fin),
       el('p', { class: 'muted', style: 'margin-bottom:0' }, 'Lien étudiants : ', el('code', { textContent: url }), ' ',
         el('button', { textContent: 'Copier', onclick: (e) => { navigator.clipboard && navigator.clipboard.writeText(url); e.target.textContent = 'Copié'; setTimeout(() => { e.target.textContent = 'Copier'; }, 1500); } }),
-        '  ·  code : ', el('span', { class: 'code', textContent: ex.slug }))));
+        '  ·  code : ', el('span', { class: 'code', textContent: ex.slug }), ' ',
+        el('button', { textContent: 'Copier le code', onclick: (e) => { navigator.clipboard && navigator.clipboard.writeText(ex.slug); e.target.textContent = 'Copié'; setTimeout(() => { e.target.textContent = 'Copier le code'; }, 1500); } }))));
   }
 
   /* ---------- onglet Suivi ---------- */
