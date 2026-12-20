@@ -27,7 +27,7 @@
     'Quand vous cliquez sur « Je suis prêt(e) », la page passe en plein écran et la première question s’affiche immédiatement.': 'When you click “I’m ready”, the page goes full screen and the first question appears immediately.',
     'Je suis prêt(e), commencer': 'I’m ready, start', 'Valider la réponse': 'Submit answer', 'Choisissez une lettre puis validez.': 'Choose a letter, then submit.',
     'Épreuve terminée': 'Exam finished', 'Vos réponses ont été enregistrées. Vous pouvez fermer cette page.': 'Your answers have been recorded. You can close this page.',
-    'Épreuve surveillée : l’usage d’un assistant IA ou de toute aide extérieure est interdit. Votre activité est enregistrée.': 'Monitored exam: using an AI assistant or any outside help is forbidden. Your activity is recorded.',
+    'Épreuve surveillée · Examen en cours : l’usage d’un assistant IA ou de toute aide extérieure est interdit. Votre activité est enregistrée.': 'Monitored exam in progress: using an AI assistant or any outside help is forbidden. Your activity is recorded.',
     'Épreuve clôturée': 'Exam closed', 'L’enseignant a clôturé l’épreuve. Vos réponses déjà validées sont enregistrées.': 'The teacher has closed the exam. Your submitted answers are saved.',
   };
   const ERR_EN = {
@@ -238,7 +238,8 @@
     const ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cssW, HT);
-    const NOTICE_TXT = LANG === 'en' ? 'MONITORED EXAM: AI assistants and any outside help are forbidden.' : 'ÉPREUVE SURVEILLÉE : l’usage d’un assistant IA ou de toute aide extérieure est interdit.';
+    const NOTICE_TXT = LANG === 'en' ? 'MONITORED EXAM IN PROGRESS: using AI is forbidden.' : 'ÉPREUVE SURVEILLÉE · EXAMEN EN COURS : usage de l’IA interdit.';
+    const TILE_TXT = LANG === 'en' ? 'Confidential document – Exam · AI use forbidden' : 'Document confidentiel – Examen · Interdiction d’utiliser l’IA';
     ctx.textBaseline = 'alphabetic';
     [0, HT - NOTICE].forEach((by) => { // bandeaux visibles en haut et en bas de l'image
       ctx.fillStyle = '#fff6dc'; ctx.fillRect(0, by, cssW, NOTICE);
@@ -257,7 +258,7 @@
     ctx.fillStyle = '#1d2330';
     oLines.forEach((ls) => { ls.forEach((l, k) => { y += lh; ctx.fillText(k ? '     ' + l : l, pad + 4, y - 7); }); y += 8; });
     ctx.restore();
-    drawNoticeTiles(ctx, cssW, HT, NOTICE_TXT);
+    drawNoticeTiles(ctx, cssW, HT, TILE_TXT);
     drawWatermark(ctx, cssW, HT);
   }
 
